@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>⚖️ DrakeCourt | Суд Штата Дрейк</title>
+    <style>
+        :root{--bg:#1a1410;--panel:#231e18;--border:#3d3020;--text:#d4c5b2;--gold:#c9a040;--red:#8b2a2a;--green:#2d5a3b;--blue:#3a6080;--input-bg:#2a2218;--orange:#b06030}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:#110d08;color:var(--text);font-family:Georgia,Times New Roman,serif;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:40px 20px}
+        .container{max-width:920px;width:100%;background:var(--panel);border:2px solid var(--border);border-radius:4px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+        .header{background:linear-gradient(180deg,#2a2218 0%,#1e1810 100%);padding:20px 28px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--border);flex-wrap:wrap;gap:12px}
+        .header-left h1{font-family:Times New Roman,serif;font-size:20px;color:var(--gold)}.brand{font-size:10px;color:#6b5a4a;font-style:italic}
+        .tabs{display:flex;border-bottom:1px solid var(--border);background:#1e1810;overflow-x:auto}
+        .tab{flex:1;min-width:fit-content;padding:14px 8px;text-align:center;cursor:pointer;font-weight:600;font-size:11px;color:#6b5a4a;border-bottom:3px solid transparent;user-select:none;white-space:nowrap}
+        .tab:hover{color:var(--text);background:#2a2218}.tab.active{color:var(--gold);border-bottom-color:var(--gold);background:var(--panel)}
+        .tab.reject-tab.active{color:#d44;border-bottom-color:#d44}.tab.verdict-tab.active{color:#5b9bd5;border-bottom-color:#5b9bd5}.tab.review-tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+        .tab-content{display:none}.tab-content.active{display:block}
+        .form-body{padding:28px 32px;display:flex;flex-direction:column;gap:18px}
+        .form-row{display:flex;gap:16px}.form-row .form-group{flex:1}
+        .form-group{display:flex;flex-direction:column;gap:6px}
+        .form-group label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#b0a080}
+        .form-group input,.form-group textarea,.form-group select{background:var(--input-bg);border:2px solid var(--border);border-radius:2px;padding:10px 14px;color:var(--text);font-size:14px;font-family:Georgia,serif;resize:vertical}
+        .form-group input:focus,.form-group textarea:focus,.form-group select:focus{outline:none;border-color:var(--gold)}
+        .form-group textarea{min-height:100px}
+        .points-section{border:2px solid var(--border);padding:14px;background:#1e1810;margin-bottom:12px}
+        .points-section h3{font-size:13px;color:var(--blue);margin-bottom:12px}
+        .point-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+        .point-number{background:var(--blue);color:#faf3e6;font-weight:700;font-size:12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:8px}
+        .point-item textarea{flex:1;background:var(--input-bg);border:2px solid var(--border);padding:10px 14px;color:var(--text);font-size:14px;font-family:Georgia,serif;resize:vertical;min-height:60px}
+        .btn-remove-point{background:#2a1a1a;color:#d44;border:1px solid #5a2a2a;width:30px;height:30px;cursor:pointer;font-size:16px;flex-shrink:0;margin-top:8px}
+        .btn-add-point{background:#1e2830;color:var(--blue);border:2px dashed var(--border);padding:10px 16px;cursor:pointer;font-weight:600;font-size:13px;width:100%;margin-top:6px}
+        .btn-row{display:flex;gap:12px;margin-top:4px;flex-wrap:wrap}
+        .btn{flex:1;min-width:100px;padding:12px 20px;border:2px solid;border-radius:2px;font-size:14px;font-weight:600;cursor:pointer;font-family:Times New Roman,serif}
+        .btn-generate{background:var(--red);color:#faf3e6;border-color:#6a1a1a}.btn-reject{background:#9b2a2a;color:#faf3e6;border-color:#7a1a1a}.btn-verdict{background:var(--blue);color:#faf3e6;border-color:#1a4a6a}.btn-review{background:var(--orange);color:#faf3e6;border-color:#7a3a1a}.btn-copy,.btn-download{background:var(--green);color:#faf3e6;border-color:#1a4a2a}.btn-clear{background:var(--input-bg);color:var(--text);border-color:var(--border)}
+        .output-section{border-top:2px solid var(--border);padding:20px 32px 28px}
+        .output-section h2{font-size:13px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+        .output-box{background:#110d08;border:2px solid var(--border);padding:20px 24px;font-family:Times New Roman,monospace;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-height:500px;overflow-y:auto;color:var(--text)}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--gold);color:#110d08;padding:12px 28px;font-weight:600;font-size:14px;z-index:999;transition:transform .3s ease;border:2px solid var(--border)}
+        .toast.show{transform:translateX(-50%) translateY(0)}
+        @media(max-width:600px){.form-row{flex-direction:column}.btn-row{flex-direction:column}.tabs{flex-wrap:wrap}.tab{width:25%}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left"><h1>⚖️ DrakeCourt</h1><div class="brand">СУД ШТАТА ДРЕЙК</div></div>
+        </div>
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('accept')">✅ Принятие</div>
+            <div class="tab review-tab" onclick="switchTab('review')">📋 На рассмотрение</div>
+            <div class="tab reject-tab" onclick="switchTab('reject')">❌ Отказ</div>
+            <div class="tab verdict-tab" onclick="switchTab('verdict')">⚡ Приговор</div>
+        </div>
+        <div class="tab-content active" id="tab-accept">
+            <div class="form-body">
+                <div class="form-row"><div class="form-group"><label>👤 Истец</label><input type="text" id="plaintiff" placeholder="Имя"></div><div class="form-group"><label>👤 Ответчик</label><input type="text" id="defendant" placeholder="Через запятую"></div></div>
+                <div class="form-group"><label>📝 Суть иска</label><textarea id="claims" placeholder="Текст..."></textarea></div>
+                <div class="form-row"><div class="form-group"><label>📅 Дата подачи</label><input type="text" id="filingDate" placeholder="16 мая"></div><div class="form-group"><label>⏰ Время</label><input type="text" id="filingTime" placeholder="23:23"></div></div>
+                <div class="form-group"><label>📅 Дата определения</label><input type="text" id="decisionDate" placeholder="17.05.2026"></div>
+                <div class="btn-row"><button class="btn btn-generate" onclick="GA()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="CR()">📋 Скопировать</button><button class="btn btn-download" onclick="DT()">💾 .txt</button><button class="btn btn-clear" onclick="CA()">🗑️ Очистить</button></div>
+            </div>
+        </div>
+        <div class="tab-content" id="tab-review">
+            <div class="form-body">
+                <div class="form-row"><div class="form-group"><label>👤 Истец</label><input type="text" id="revPlaintiff" placeholder="Имя"></div><div class="form-group"><label>👤 Ответчик</label><input type="text" id="revDefendant" placeholder="Имя"></div></div>
+                <div class="form-group"><label>📅 Дата</label><input type="text" id="revDate" placeholder="18.05.2026"></div>
+                <div class="btn-row"><button class="btn btn-review" onclick="GR()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="CR()">📋 Скопировать</button><button class="btn btn-download" onclick="DT()">💾 .txt</button><button class="btn btn-clear" onclick="CLR()">🗑️ Очистить</button></div>
+            </div>
+        </div>
+        <div class="tab-content reject-content" id="tab-reject">
+            <div class="form-body">
+                <div class="form-group"><label>👤 Истец</label><input type="text" id="rejPlaintiff" placeholder="Имя"></div>
+                <div class="form-group"><label>❌ Причина</label><select id="rejReason" onchange="ORC()"><option value="">— Выберите —</option><option value="Нарушение формы подачи искового заявления.">Нарушение формы</option><option value="Не приложены доказательства.">Нет доказательств</option><option value="Исковое заявление не относится к подсудности Суда штата Дрейк.">Не подсудно</option><option value="Присутствует ООС в исковом заявлении.">ООС</option><option value="custom">✏️ Своя причина...</option></select></div>
+                <div class="form-group" id="customReasonGroup" style="display:none;"><label>✏️ Причина</label><textarea id="rejCustomReason"></textarea></div>
+                <div class="form-group"><label>📅 Дата</label><input type="text" id="rejDecisionDate" placeholder="17.05.2026"></div>
+                <div class="btn-row"><button class="btn btn-reject" onclick="GRE()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="CR()">📋 Скопировать</button><button class="btn btn-download" onclick="DT()">💾 .txt</button><button class="btn btn-clear" onclick="CLRJ()">🗑️ Очистить</button></div>
+            </div>
+        </div>
+        <div class="tab-content verdict-content" id="tab-verdict">
+            <div class="form-body">
+                <div class="points-section"><h3>📋 УСТАНОВИЛ</h3><div id="establishedPoints"><div class="point-item"><div class="point-number">1</div><textarea></textarea><button class="btn-remove-point" onclick="RP(this)">×</button></div></div><button class="btn-add-point" onclick="AP('establishedPoints')">➕ Добавить</button></div>
+                <div class="points-section"><h3>⚡ ОПРЕДЕЛИЛ</h3><div id="decidedPoints"><div class="point-item"><div class="point-number">1</div><textarea></textarea><button class="btn-remove-point" onclick="RP(this)">×</button></div></div><button class="btn-add-point" onclick="AP('decidedPoints')">➕ Добавить</button></div>
+                <div class="form-group"><label>📅 Дата</label><input type="text" id="verdictDate" placeholder="17.05.2026"></div>
+                <div class="btn-row"><button class="btn btn-verdict" onclick="GV()">📝 Сгенерировать</button><button class="btn btn-copy" onclick="CR()">📋 Скопировать</button><button class="btn btn-download" onclick="DT()">💾 .txt</button><button class="btn btn-clear" onclick="CLV()">🗑️ Очистить</button></div>
+            </div>
+        </div>
+        <div class="output-section"><h2>📄 Результат</h2><div class="output-box" id="output">Нажмите Сгенерировать...</div></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var CN="СУД ШТАТА ДРЕЙК",CA="4212 Конститьюшонал Авеню, Куинс, Сан-Фиерро, Дрейк";
+        var CT='accept';
+
+        function switchTab(t){CT=t;document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});document.querySelectorAll('.tab-content').forEach(function(x){x.classList.remove('active')});if(t==='accept'){document.querySelector('.tab:nth-child(1)').classList.add('active');document.getElementById('tab-accept').classList.add('active')}else if(t==='review'){document.querySelector('.tab:nth-child(2)').classList.add('active');document.getElementById('tab-review').classList.add('active')}else if(t==='reject'){document.querySelector('.tab:nth-child(3)').classList.add('active');document.getElementById('tab-reject').classList.add('active')}else{document.querySelector('.tab:nth-child(4)').classList.add('active');document.getElementById('tab-verdict').classList.add('active')}}
+        function ORC(){document.getElementById('customReasonGroup').style.display=document.getElementById('rejReason').value==='custom'?'flex':'none';}
+        function AP(id){var c=document.getElementById(id),n=c.querySelectorAll('.point-item').length+1,d=document.createElement('div');d.className='point-item';d.innerHTML='<div class="point-number">'+n+'</div><textarea></textarea><button class="btn-remove-point" onclick="RP(this)">×</button>';c.appendChild(d);}
+        function RP(b){var c=b.closest('.points-section').querySelector('div[id]');if(c.querySelectorAll('.point-item').length<=1){ST('⚠️ Минимум 1');return}b.closest('.point-item').remove();c.querySelectorAll('.point-item').forEach(function(p,i){p.querySelector('.point-number').textContent=i+1});}
+        function GP(id){return Array.from(document.getElementById(id).querySelectorAll('textarea')).map(function(t){return t.value.trim()}).filter(function(v){return v});}
+
+        function GA(){
+            var n=new Date(),p=document.getElementById('plaintiff').value.trim()||'Истец',dr=document.getElementById('defendant').value.trim(),ds=dr?dr.split(',').map(function(d){return d.trim()}).filter(function(d){return d}):['Ответчик'],dt=ds.join(' и '),c=document.getElementById('claims').value.trim()||'Суть иска...',fd=document.getElementById('filingDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),ft=document.getElementById('filingTime').value.trim()||n.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dd=document.getElementById('decisionDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+            var p3=ds.length>1?ds.map(function(d,i){return(i+3)+'. Обязать '+d+' предоставить объяснения и видео с боди-камеры в течение 24 часов.'}).join('\n'):'3. Обязать '+dt+' предоставить объяснения и видео с боди-камеры в течение 24 часов.';
+            var p4=ds.length>1?(ds.length+3):4,p5=ds.length>1?(ds.length+4):5;
+            document.getElementById('output').textContent="[CENTER][FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n\n[B]"+CN+"[/B]\n"+CA+".[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л Е Н И Е[/SIZE]\nо принятии искового заявления[/B]\nСудья штата Дрейк Ричард Торенно рассмотрев вопрос о принятии к производству искового заявления гражданина "+p+" против "+dt+"\n\n[B][SIZE=5]У С Т А Н О В И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]1. Поступившее исковое обращение от "+fd+" "+ft+" от гражданина "+p+", в котором он утверждает, что "+c+"[/FONT]\n\n[CENTER][FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]1. Принять исковое обращение гражданина "+p+".\n2. Назначить судебное разбирательство.\n"+p3+"\n"+p4+". Разъяснить ответственность по Статье 27.1 УК Штата Дрейк.\n"+p5+". Направить копию сторонам.[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n[CENTER]\n[/CENTER]\n[RIGHT][FONT=times new roman]Судья штата Дрейк\nРичард Торенно\nДата:"+dd+"\nПодпись:R.Torenno[/FONT][/RIGHT]";
+        }
+        function GR(){
+            var n=new Date(),p=document.getElementById('revPlaintiff').value.trim()||'Истец',d=document.getElementById('revDefendant').value.trim()||'Ответчик',dd=document.getElementById('revDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+            document.getElementById('output').textContent="[CENTER]\n[FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n[B]"+CN+"[/B]\n"+CA+".\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[B][SIZE=5]О П Р Е Д Е Л Е Н И Е\n[FONT=times new roman]Об начале рассмотрения искового заявления[/FONT][/SIZE][/B]\n\nСудья штата Дрейк Ричард Торенно рассматривает вопрос о принятии к производству искового заявления гражданина "+p+" против "+d+".\nОжидайте в течении 6-24 часов.[/FONT][/CENTER]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[RIGHT][FONT=times new roman]Судья штата Дрейк\nРичард Торенно\nДата:"+dd+"\nПодпись:R.Torenno[/FONT][/RIGHT]";
+        }
+        function GRE(){
+            var n=new Date(),p=document.getElementById('rejPlaintiff').value.trim()||'Имя',r=document.getElementById('rejReason').value==='custom'?document.getElementById('rejCustomReason').value.trim()||'Причина':document.getElementById('rejReason').value||'Причина',dd=document.getElementById('rejDecisionDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+            document.getElementById('output').textContent="[CENTER][FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n\n[B]"+CN+"[/B]\n"+CA+".[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л Е Н И Е\nоб отказе в принятии искового заявления[/SIZE][/B]\nСудья штата Дрейк Ричард Торенно рассмотрев вопрос.\n\n[B][SIZE=5]У С Т А Н О В И Л[/SIZE][/B]\n[SIZE=4]Суд установил нарушение.\n[SPOILER=Причина отказа]"+r+"[/SPOILER][/SIZE]\n\n[B][SIZE=5]О П Р Е Д Е Л И Л[/SIZE][/B][/FONT][/CENTER]\n[FONT=times new roman][SIZE=4]1. В принятии заявления гражданина "+p+" отказать.\n2. Обжалование в течении 72 часов.[/SIZE][/FONT]\n\n[CENTER][IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG][/CENTER]\n[RIGHT][FONT=times new roman]Судья штата Дрейк\nРичард Торенно\nДата:"+dd+"\nПодпись:R.Torenno[/FONT][/RIGHT]";
+        }
+        function GV(){
+            var n=new Date(),ep=GP('establishedPoints'),dp=GP('decidedPoints'),vd=document.getElementById('verdictDate').value.trim()||n.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+            document.getElementById('output').textContent="[CENTER][FONT=times new roman][IMG width=289px alt=i10u2fI.png]https://i.imgur.com/EaAwOzi.png[/IMG]\n\n[B]"+CN+"[/B]\n"+CA+".[/FONT]\n\n[IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG]\n\n[FONT=times new roman][B][SIZE=5]У С Т А Н О В И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]"+(ep.length?ep.map(function(p,i){return(i+1)+'. '+p}).join('\n'):'1. ...')+"[/FONT]\n\n[CENTER][FONT=times new roman][B][SIZE=5]О П Р Е Д Е Л И Л[/SIZE][/B][/FONT]\n[/CENTER]\n[FONT=times new roman]"+(dp.length?dp.map(function(p,i){return(i+1)+'. '+p}).join('\n'):'1. ...')+"[/FONT]\n\n[CENTER][IMG alt=nZ15jOZ.png]https://i.imgur.com/nZ15jOZ.png[/IMG][/CENTER]\n[RIGHT][FONT=times new roman]Судья штата Дрейк\nРичард Торенно\nДата:"+vd+"\nПодпись:R.Torenno[/FONT][/RIGHT]";
+        }
+
+        function CR(){var t=document.getElementById('output').textContent;if(t.includes('Нажмите')){ST('⚠️ Сначала сгенерируйте');return}if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){ST('✅ Скопировано')})}else{var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();document.execCommand('copy');ST('✅ Скопировано');document.body.removeChild(a)}}
+        function DT(){var t=document.getElementById('output').textContent;if(t.includes('Нажмите')){ST('⚠️');return}var b=new Blob([t],{type:'text/plain;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='DrakeCourt.txt';a.click();ST('✅ Скачан')}
+        function CA(){['plaintiff','defendant','claims','filingDate','filingTime','decisionDate'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function CLR(){['revPlaintiff','revDefendant','revDate'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function CLRJ(){['rejPlaintiff','rejCustomReason','rejDecisionDate'].forEach(function(id){document.getElementById(id).value=''});document.getElementById('rejReason').selectedIndex=0;document.getElementById('customReasonGroup').style.display='none';document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function CLV(){['establishedPoints','decidedPoints'].forEach(function(id){var c=document.getElementById(id);c.querySelectorAll('.point-item').forEach(function(p,i){if(i===0)p.querySelector('textarea').value='';else p.remove()})});document.getElementById('verdictDate').value='';document.getElementById('output').textContent='Нажмите Сгенерировать...';}
+        function ST(msg,bg){bg=bg||'#c9a040';var t=document.getElementById('toast');t.textContent=msg;t.style.background=bg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2500);}
+
+        document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();if(CT==='accept')GA();else if(CT==='review')GR();else if(CT==='reject')GRE();else GV()}if(e.ctrlKey&&e.key==='1'){switchTab('accept')}if(e.ctrlKey&&e.key==='2'){switchTab('review')}if(e.ctrlKey&&e.key==='3'){switchTab('reject')}if(e.ctrlKey&&e.key==='4'){switchTab('verdict')}});
+    </script>
+</body>
+</html>
